@@ -1,0 +1,94 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Заявки на доставку</h1>
+  <a href="{{ url_for('create_shipment') }}" class="btn btn-success">Новая заявка</a>
+</div>
+
+<form class="row g-2 align-items-end mb-3" method="get">
+  <div class="col-md-3">
+    <label for="status" class="form-label">Статус</label>
+    <select class="form-select" id="status" name="status">
+      <option value="">Все</option>
+      {% for s in statuses %}
+      <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>
+        {% if s == "new" %}Новая{% elif s == "in_transit" %}В пути{% elif s == "delivered" %}Доставлена{% elif s == "canceled" %}Отменена{% else %}{{ s }}{% endif %}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <label for="city" class="form-label">Город (откуда/куда)</label>
+    <input
+      type="text"
+      class="form-control"
+      id="city"
+      name="city"
+      value="{{ selected_city }}"
+      placeholder="Например, Москва"
+    />
+  </div>
+  <div class="col-md-3">
+    <button type="submit" class="btn btn-primary w-100">Фильтровать</button>
+  </div>
+  <div class="col-md-3">
+    <a href="{{ url_for('index') }}" class="btn btn-outline-light w-100">Сбросить</a>
+  </div>
+</form>
+
+{% if shipments %}
+<div class="table-responsive">
+  <table class="table table-dark table-hover align-middle">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Клиент</th>
+        <th>Груз</th>
+        <th>Откуда</th>
+        <th>Куда</th>
+        <th>Статус</th>
+        <th>Создана</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sh in shipments %}
+      <tr>
+        <td>{{ sh.id }}</td>
+        <td>{{ sh.client.name }}</td>
+        <td class="text-truncate" style="max-width: 220px;">
+          {{ sh.cargo_description }}
+        </td>
+        <td>{{ sh.pickup_address }}</td>
+        <td>{{ sh.delivery_address }}</td>
+        <td>
+          <span class="badge
+            {% if sh.status == 'new' %} bg-info
+            {% elif sh.status == 'in_transit' %} bg-warning text-dark
+            {% elif sh.status == 'delivered' %} bg-success
+            {% elif sh.status == 'canceled' %} bg-secondary
+            {% else %} bg-light text-dark
+            {% endif %}
+          ">
+            {% if sh.status == "new" %}Новая{% elif sh.status == "in_transit" %}В пути{% elif sh.status == "delivered" %}Доставлена{% elif sh.status == "canceled" %}Отменена{% else %}{{ sh.status }}{% endif %}
+          </span>
+        </td>
+        <td>{{ sh.created_at.strftime("%d.%m.%Y %H:%M") }}</td>
+        <td class="text-end">
+          <a
+            href="{{ url_for('shipment_detail', shipment_id=sh.id) }}"
+            class="btn btn-sm btn-outline-light"
+          >
+            Открыть
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-secondary mt-3">
+  Пока нет ни одной заявки. Нажмите «Новая заявка», чтобы создать первую.
+</div>
+{% endif %}
+{% endblock %}
+

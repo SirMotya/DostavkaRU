@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Клиенты{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Клиенты</h1>
+
+{% if clients %}
+<div class="table-responsive">
+  <table class="table table-dark table-hover align-middle">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Название / ФИО</th>
+        <th>Телефон</th>
+        <th>Email</th>
+        <th>Создан</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in clients %}
+      <tr>
+        <td>{{ c.id }}</td>
+        <td>{{ c.name }}</td>
+        <td>{{ c.phone or "—" }}</td>
+        <td>{{ c.email or "—" }}</td>
+        <td>{{ c.created_at.strftime("%d.%m.%Y %H:%M") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-secondary">
+  Клиентов пока нет. Они появятся автоматически после создания первых заявок.
+  </div>
+{% endif %}
+{% endblock %}
+
